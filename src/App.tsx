@@ -140,42 +140,135 @@ boxShadow: s.size >= 3 ? `0 0 ${s.size * 2}px rgba(255,255,255,0.8)` : "none",
 
 // ── HeartBanner ───────────────────────────────────────────────────────────────
 function HeartBanner({ sender, isSuper, onDismiss }: { sender: string; isSuper?: boolean; onDismiss: () => void }) {
-useEffect(() => {
-const t = setTimeout(onDismiss, isSuper ? 7000 : 5500);
-return () => clearTimeout(t);
-}, [onDismiss, isSuper]);
+  useEffect(() => {
+    const t = setTimeout(onDismiss, isSuper ? 7000 : 5500);
+    return () => clearTimeout(t);
+  }, [onDismiss, isSuper]);
 
-return (
-<div onClick={onDismiss} style={{ position: "fixed", inset: 0, zIndex: 2000, background: isSuper ? "rgba(30,20,0,0.92)" : "rgba(45,10,10,0.85)", backdropFilter: "blur(3px)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", animation: "hbFade 0.4s ease" }}>
-<style>{`
-@keyframes hbFade{from{opacity:0}to{opacity:1}}
-@keyframes heartPop{0%{transform:scale(0.4);opacity:0}65%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
-@keyframes superHeartPop{0%{transform:scale(0.2) rotate(-15deg);opacity:0}50%{transform:scale(1.3) rotate(5deg)}75%{transform:scale(0.95) rotate(-2deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
-@keyframes floatHeart{0%{transform:translateY(0) scale(1);opacity:0.75}100%{transform:translateY(-200px) scale(0.2);opacity:0}}
-@keyframes floatSuperHeart{0%{transform:translateY(0) scale(1) rotate(0deg);opacity:0.9}100%{transform:translateY(-250px) scale(0.1) rotate(20deg);opacity:0}}
-@keyframes textRise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-@keyframes hbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-@keyframes superGlow{0%,100%{filter:drop-shadow(0 0 30px rgba(255,200,0,0.8))}50%{filter:drop-shadow(0 0 50px rgba(255,220,0,1))}}
-@keyframes starBurst{0%{transform:scale(0) rotate(0deg);opacity:1}100%{transform:scale(3) rotate(180deg);opacity:0}}
-`}</style>
-{FLOAT_HEARTS.map((h, i) => (
-<div key={i} style={{ position: "absolute", bottom: "12%", left: h.left, fontSize: h.size, color: isSuper ? "#ffd700" : "#ff6b8a", opacity: 0, animation: `${isSuper ? "floatSuperHeart" : "floatHeart"} ${h.dur} ${h.delay} infinite ease-out`, pointerEvents: "none", userSelect: "none" }}>
-{isSuper ? "★" : "♥"}
-</div>
-))}
-{isSuper && <div style={{ position: "absolute", fontSize: 200, color: "rgba(255,215,0,0.15)", animation: "starBurst 1s ease-out forwards", pointerEvents: "none" }}>✦</div>}
-<div style={{ fontSize: isSuper ? 120 : 96, lineHeight: 1, animation: isSuper ? "superHeartPop 0.9s ease forwards, superGlow 2s 0.9s ease-in-out infinite" : "heartPop 0.7s ease forwards, hbPulse 1.8s 0.7s ease-in-out infinite", marginBottom: 36 }}>
-{isSuper ? "💛" : "♥"}
-</div>
-<div style={{ animation: "textRise 0.6s 0.5s ease both", textAlign: "center", padding: "0 40px" }}>
-{isSuper && <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 13, color: "#ffd700", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 8 }}>✦ Super Heart ✦</p>}
-<p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: isSuper ? 38 : 34, fontWeight: 400, color: isSuper ? "#ffd700" : "white", letterSpacing: 0.5, lineHeight: 1.25, marginBottom: 12 }}>
-{sender} sent you a {isSuper ? "Super Heart" : "heart"}
-</p>
-<p style={{ fontSize: 12, color: isSuper ? "rgba(255,215,0,0.5)" : "rgba(255,255,255,0.45)", letterSpacing: "0.08em", textTransform: "uppercase" }}>tap anywhere to close</p>
-</div>
-</div>
-);
+  return (
+    <div onClick={onDismiss} style={{
+      position: "fixed", inset: 0, zIndex: 2000,
+      background: isSuper
+        ? "linear-gradient(160deg, #1a1000 0%, #2a1800 50%, #1a0f00 100%)"
+        : "linear-gradient(160deg, #1a0010 0%, #2a0818 50%, #1a0015 100%)",
+      backdropFilter: "blur(4px)",
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+      animation: "hbFade 0.4s ease"
+    }}>
+      <style>{`
+        @keyframes hbFade{from{opacity:0}to{opacity:1}}
+        @keyframes heartPop{
+          0%{transform:scale(0.3);opacity:0}
+          50%{transform:scale(1.2)}
+          70%{transform:scale(0.95)}
+          100%{transform:scale(1);opacity:1}
+        }
+        @keyframes heartBeat{
+          0%,100%{transform:scale(1)}
+          15%{transform:scale(1.1)}
+          30%{transform:scale(1)}
+          45%{transform:scale(1.07)}
+          60%{transform:scale(1)}
+        }
+        @keyframes superHeartPop{
+          0%{transform:scale(0.2) rotate(-15deg);opacity:0}
+          50%{transform:scale(1.3) rotate(5deg)}
+          75%{transform:scale(0.95) rotate(-2deg)}
+          100%{transform:scale(1) rotate(0deg);opacity:1}
+        }
+        @keyframes floatHeart{
+          0%{transform:translateY(0) scale(1) rotate(var(--rot));opacity:0.9}
+          100%{transform:translateY(-220px) scale(0.15) rotate(calc(var(--rot) + 30deg));opacity:0}
+        }
+        @keyframes textRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes glowPulse{
+          0%,100%{filter:drop-shadow(0 0 20px rgba(255,60,120,0.9)) drop-shadow(0 0 50px rgba(255,60,120,0.5))}
+          50%{filter:drop-shadow(0 0 40px rgba(255,100,150,1)) drop-shadow(0 0 90px rgba(255,60,120,0.8))}
+        }
+        @keyframes superGlow{
+          0%,100%{filter:drop-shadow(0 0 20px rgba(255,200,0,0.9)) drop-shadow(0 0 50px rgba(255,180,0,0.5))}
+          50%{filter:drop-shadow(0 0 50px rgba(255,220,0,1)) drop-shadow(0 0 100px rgba(255,200,0,0.8))}
+        }
+        @keyframes shimmer{
+          0%{opacity:0.3}50%{opacity:0.7}100%{opacity:0.3}
+        }
+      `}</style>
+
+      {/* Floating hearts */}
+      {FLOAT_HEARTS.map((h, i) => (
+        <div key={i} style={{
+          position: "absolute", bottom: "10%", left: h.left,
+          fontSize: h.size,
+          ["--rot" as any]: `${(i % 2 === 0 ? "" : "-")}${8 + (i * 5) % 20}deg`,
+          color: isSuper
+            ? `hsl(${42 + (i * 8) % 20}, 100%, ${55 + (i * 4) % 20}%)`
+            : `hsl(${340 + (i * 9) % 40}, 100%, ${55 + (i * 4) % 20}%)`,
+          opacity: 0,
+          animation: `floatHeart ${h.dur} ${h.delay} infinite ease-out`,
+          pointerEvents: "none", userSelect: "none",
+          textShadow: isSuper
+            ? `0 0 12px rgba(255,215,0,0.9)`
+            : `0 0 12px rgba(255,80,130,0.9)`,
+        }}>
+          {isSuper ? "★" : "♥"}
+        </div>
+      ))}
+
+      {/* Ambient ring glow behind heart */}
+      <div style={{
+        position: "absolute",
+        width: 200, height: 200,
+        borderRadius: "50%",
+        background: isSuper
+          ? "radial-gradient(circle, rgba(255,200,0,0.18) 0%, transparent 70%)"
+          : "radial-gradient(circle, rgba(255,60,120,0.22) 0%, transparent 70%)",
+        animation: "shimmer 2s ease-in-out infinite",
+        pointerEvents: "none",
+      }} />
+
+      {/* Main heart */}
+      <div style={{
+        fontSize: isSuper ? 120 : 100,
+        lineHeight: 1,
+        marginBottom: 36,
+        color: isSuper ? "#FFD700" : "#FF2D6B",
+        animation: isSuper
+          ? "superHeartPop 0.9s ease forwards, superGlow 2s 0.9s ease-in-out infinite"
+          : "heartPop 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards, heartBeat 1.8s 0.9s ease-in-out infinite, glowPulse 2s 0.6s ease-in-out infinite",
+      }}>
+        {isSuper ? "💛" : "♥"}
+      </div>
+
+      {/* Text */}
+      <div style={{ animation: "textRise 0.5s 0.45s ease both", textAlign: "center", padding: "0 40px" }}>
+        {isSuper && (
+          <p style={{
+            fontFamily: "'Cormorant Garamond', serif",
+            fontSize: 13, color: "#FFD700",
+            letterSpacing: "0.22em", textTransform: "uppercase", marginBottom: 10,
+            textShadow: "0 0 20px rgba(255,215,0,0.7)"
+          }}>✦ Super Heart ✦</p>
+        )}
+        <p style={{
+          fontFamily: "'Cormorant Garamond', serif",
+          fontSize: isSuper ? 38 : 34,
+          fontWeight: 400,
+          color: "white",
+          letterSpacing: 0.5, lineHeight: 1.25, marginBottom: 14,
+          textShadow: isSuper
+            ? "0 0 30px rgba(255,215,0,0.5)"
+            : "0 2px 20px rgba(255,60,120,0.4)",
+        }}>
+          {sender} sent you a {isSuper ? "Super Heart" : "heart"}
+        </p>
+        <p style={{
+          fontSize: 11,
+          color: isSuper ? "rgba(255,215,0,0.45)" : "rgba(255,255,255,0.4)",
+          letterSpacing: "0.1em", textTransform: "uppercase"
+        }}>tap anywhere to close</p>
+      </div>
+    </div>
+  );
 }
 
 // ── BackgroundHeart ───────────────────────────────────────────────────────────
